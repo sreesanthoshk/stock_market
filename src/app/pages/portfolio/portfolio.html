@@ -1,0 +1,179 @@
+<div class="dashboard-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <div class="content">
+
+      <h1>Portfolio</h1>
+
+      <div
+        class="empty-state"
+        *ngIf="holdings.length === 0">
+
+        No stocks in portfolio yet
+
+      </div>
+
+      <div *ngIf="holdings.length > 0">
+
+        <div class="portfolio-summary">
+
+          <div class="summary-card">
+            <h3>Total Holdings</h3>
+            <p>{{ holdings.length }}</p>
+          </div>
+
+          <div class="summary-card">
+            <h3>Total Invested</h3>
+            <p>${{ totalInvested | number:'1.2-2' }}</p>
+          </div>
+
+          <div class="summary-card">
+            <h3>Current Value</h3>
+            <p>${{ currentValue | number:'1.2-2' }}</p>
+          </div>
+
+          <div class="summary-card">
+            <h3>P/L</h3>
+
+            <p
+              [class.profit]="profitLoss >= 0"
+              [class.loss]="profitLoss < 0">
+
+              ${{ profitLoss | number:'1.2-2' }}
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <div class="table-wrapper">
+
+  <table>
+
+    <thead>
+
+      <tr>
+
+        <th>Symbol</th>
+
+        <th>Quantity</th>
+
+        <th>Buy Price</th>
+
+        <th>Current Price</th>
+
+        <th>Current Value</th>
+
+        <th>P/L</th>
+
+        <th>Qty</th>
+
+        <th>Buy</th>
+
+        <th>Sell</th>
+
+      </tr>
+
+    </thead>
+
+    <tbody>
+
+      <tr *ngFor="let stock of holdings">
+
+        <td>
+
+          {{ stock.symbol }}
+
+        </td>
+
+        <td>
+
+          {{ stock.quantity }}
+
+        </td>
+
+        <td>
+
+          ${{ stock.buy_price | number:'1.2-2' }}
+
+        </td>
+
+        <td>
+
+          ${{ stock.currentPrice | number:'1.2-2' }}
+
+        </td>
+
+        <td>
+
+          ${{ stock.currentValue | number:'1.2-2' }}
+
+        </td>
+
+        <td>
+
+          <span
+            [class.profit]="stock.pnl >= 0"
+            [class.loss]="stock.pnl < 0">
+
+            ${{ stock.pnl | number:'1.2-2' }}
+
+          </span>
+
+        </td>
+
+        <td>
+
+          <input
+            class="qty-input"
+            type="number"
+            min="1"
+            [max]="stock.quantity"
+            [(ngModel)]="stock.tradeQty"
+            placeholder="Qty">
+
+        </td>
+
+        <td>
+
+          <button
+            class="buy-btn"
+            (click)="buyMore(stock)">
+
+            Buy
+
+          </button>
+
+        </td>
+
+        <td>
+
+          <button
+            class="sell-btn"
+            (click)="sellStock(stock)">
+
+            Sell
+
+          </button>
+
+        </td>
+
+      </tr>
+
+    </tbody>
+
+  </table>
+
+</div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

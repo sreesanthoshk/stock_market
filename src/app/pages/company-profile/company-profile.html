@@ -1,0 +1,136 @@
+<div class="dashboard-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <app-navbar
+  [searchResults]="searchResults"
+  [showDropdown]="showDropdown"
+  (search)="onSearch($event)"
+  (stockSelected)="selectStock($event)">
+</app-navbar>
+
+
+ <div class="content">
+
+  <div *ngIf="isLoading" class="loading">
+
+    Loading Company Profile...
+
+  </div>
+
+  <div *ngIf="errorMessage" class="error">
+
+    {{ errorMessage }}
+
+  </div>
+
+  <div
+    class="profile-card"
+    *ngIf="company && !isLoading">
+
+    <div class="company-header">
+
+      <img
+        [src]="company.logo"
+        alt="Company Logo">
+
+      <div>
+
+        <h1>
+
+          {{ company.name }}
+
+        </h1>
+
+        <p>
+
+          {{ company.exchange }}
+
+          •
+
+          {{ company.ticker }}
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <div class="profile-grid">
+
+      <div class="info-box">
+
+        <h4>Symbol</h4>
+
+        <p>{{ company.ticker }}</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>Exchange</h4>
+
+        <p>{{ company.exchange }}</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>Country</h4>
+
+        <p>{{ company.country }}</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>Currency</h4>
+
+        <p>{{ company.currency }}</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>IPO Date</h4>
+
+        <p>{{ company.ipo }}</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>Market Cap</h4>
+
+        <p>{{ company.marketCapitalization }} B</p>
+
+      </div>
+
+      <div class="info-box">
+
+        <h4>Industry</h4>
+
+        <p>{{ company.finnhubIndustry }}</p>
+
+      </div>
+
+    </div>
+
+    <div class="profile-actions">
+
+      <a
+        [href]="company.weburl"
+        target="_blank"
+        class="website-btn">
+
+        Visit Website
+
+      </a>
+
+    </div>
+
+  </div>
+
+</div>

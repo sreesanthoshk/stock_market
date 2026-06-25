@@ -1,0 +1,131 @@
+<div class="dashboard-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <div class="content">
+
+      <h1 class="page-title">
+
+        My Watchlist
+
+      </h1>
+
+      <div
+        class="summary-card">
+
+        <h2>
+
+          {{ stocks.length }}
+
+        </h2>
+
+        <p>
+
+          Stocks Tracked
+
+        </p>
+
+      </div>
+
+      <table *ngIf="stocks.length > 0">
+
+        <thead>
+
+          <tr>
+
+            <th>Symbol</th>
+
+            <th>Price</th>
+
+            <th>Status</th>
+
+            <th>Action</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody>
+
+          <tr
+            *ngFor="let stock of stocks">
+
+            <td>
+
+              {{ stock.symbol }}
+
+            </td>
+
+            <td>
+
+              ${{ stock.price }}
+
+            </td>
+
+            <td>
+
+  <span
+
+    [class.uptrend]="
+      stock.signal === 'Uptrend'
+    "
+
+    [class.downtrend]="
+      stock.signal === 'Downtrend'
+    "
+
+    [class.neutral]="
+      stock.signal === 'Neutral'
+    ">
+
+    {{ stock.signal }}
+
+  </span>
+
+</td>
+
+            <td>
+
+              <button
+
+                class="delete-btn"
+
+                (click)="removeStock(stock.symbol)">
+
+                Remove
+
+              </button>
+
+            </td>
+
+          </tr>
+
+        </tbody>
+
+      </table>
+
+      <div
+
+        class="empty-state"
+
+        *ngIf="stocks.length === 0">
+
+        📈 No stocks added yet
+
+        <br><br>
+
+        Search and add stocks from
+
+        Dashboard, Scanner, or
+
+        Company Profile.
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

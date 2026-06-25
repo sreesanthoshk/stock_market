@@ -1,0 +1,118 @@
+<div class="dashboard-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+   <app-navbar
+  [searchResults]="searchResults"
+  [showDropdown]="showDropdown"
+  (search)="onSearch($event)"
+  (stockSelected)="selectStock($event)">
+</app-navbar>
+
+<div class="scanner-container">
+
+  <h1>Stock Scanner</h1>
+  <div
+  class="selected-stock-card"
+  *ngIf="selectedStock">
+
+  <h2>
+    {{ selectedStock.symbol }}
+  </h2>
+
+  <p>
+    Price:
+    ${{ selectedStock.price }}
+  </p>
+
+  <p>
+    Change:
+    {{ selectedStock.change }}%
+  </p>
+
+  <p>
+    Signal:
+    {{ selectedStock.signal }}
+  </p>
+
+</div>
+
+  <div class="filter-buttons">
+
+    <div class="filter-buttons">
+
+  <button (click)="showMostActive()">
+    Most Active
+  </button>
+
+  <button (click)="showGainers()">
+    Top Gainers
+  </button>
+
+  <button (click)="showLosers()">
+    Top Losers
+  </button>
+
+  </div>
+
+  <table>
+
+  <thead>
+
+    <tr>
+
+      <th>Symbol</th>
+
+      <th>Price</th>
+
+      <th>Change %</th>
+
+      <th>Signal</th>
+
+    </tr>
+
+  </thead>
+
+  <tbody>
+
+    <tr
+      *ngFor="
+        let stock of
+        filteredStocks
+      ">
+
+      <td>
+        {{ stock.symbol }}
+      </td>
+
+      <td>
+        ${{ stock.price }}
+      </td>
+
+      <td>
+
+        {{ stock.change }}%
+
+      </td>
+
+      <td>
+
+  <span
+    [class.Uptrend]="stock.signal === 'Uptrend'"
+    [class.Downtrend]="stock.signal === 'Downtrend'"
+    [class.neutral]="stock.signal === 'Neutral'">
+
+    {{ stock.signal }}
+
+  </span>
+
+</td>
+    </tr>
+
+  </tbody>
+
+</table>
+
+</div>

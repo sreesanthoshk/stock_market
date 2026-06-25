@@ -1,0 +1,31 @@
+<div class="navbar-search">
+
+  <div class="search-container">
+
+    <input
+      type="text"
+      placeholder="Search Company (Apple, Tesla, Nvidia...)"
+      [(ngModel)]="searchText"
+  (input)="searchStock()"
+/>
+
+<div
+  class="search-dropdown"
+  *ngIf="showDropdown">
+
+  <div
+    class="search-item"
+    *ngFor="let stock of searchResults"
+    (click)="selectStock(stock)">
+
+    <strong>{{ stock.symbol }}</strong>
+
+    -
+    {{ stock.description }}
+
+  </div>
+
+</div>
+
+  </div>
+

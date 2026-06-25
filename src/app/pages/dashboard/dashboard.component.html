@@ -1,0 +1,202 @@
+<div class="dashboard-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <app-navbar
+
+  [searchResults]="searchResults"
+
+  [showDropdown]="showDropdown"
+
+  (search)="onSearch($event)"
+
+  (stockSelected)="selectStock($event)">
+
+</app-navbar>
+
+    <div class="content">
+
+      <!-- SEARCH -->
+      <!-- LOADING -->
+
+      <div *ngIf="isLoading">
+
+        Loading Stock Data...
+
+      </div>
+
+      <!-- ERROR -->
+
+      <div *ngIf="errorMessage">
+
+        {{ errorMessage }}
+
+      </div>
+      <div
+  class="welcome-card"
+  *ngIf="!stockData">
+
+  <h1>
+    📈 Stock Market Dashboard
+  </h1>
+
+  
+
+   <p>
+
+  Search any stock symbol to view live prices,
+  interactive charts, company information,
+  watchlists, market news, and stock scanner insights.
+
+</p>
+
+
+</div>
+
+      <!-- STOCK OVERVIEW -->
+
+      <div
+        class="stock-header"
+        *ngIf="stockData">
+
+        <p class="stock-symbol">
+
+          STOCK OVERVIEW
+
+        </p>
+
+        <h1>
+
+          {{ stockData['01. symbol'] }}
+
+        </h1>
+
+        <h2>
+
+          ${{ stockData['05. price'] }}
+
+        </h2>
+
+      </div>
+
+      <!-- KPI CARDS -->
+
+      <div
+        class="stats-grid"
+        *ngIf="stockData">
+
+        <div class="stat-card">
+
+          <h3>Current Price</h3>
+
+          <p>
+
+            ${{ stockData['05. price'] }}
+
+          </p>
+
+        </div>
+
+        <div class="stat-card">
+
+          <h3>Change</h3>
+
+          <p>
+
+            {{ stockData['09. change'] }}
+
+          </p>
+
+        </div>
+
+        <div class="stat-card">
+
+          <h3>Change %</h3>
+
+          <p>
+
+            {{ stockData['10. change percent'] }}
+
+          </p>
+
+        </div>
+
+        <div class="stat-card">
+
+          <h3>Symbol</h3>
+
+          <p>
+
+            {{ stockData['01. symbol'] }}
+
+          </p>
+
+        </div>
+
+      </div>
+      <button
+      *ngIf="stockData"
+  class="watchlist-btn"
+  (click)="addToWatchlist()">
+
+  Add To Watchlist
+
+</button>
+<div
+  class="trade-section"
+  *ngIf="stockData">
+
+  <input
+    class="trade-input"
+    type="number"
+    min="1"
+    [(ngModel)]="quantity"
+    placeholder="Qty">
+
+  <button
+    class="buy-btn"
+    (click)="buyStock()">
+
+    Buy
+
+  </button>
+
+  <button
+    class="sell-btn"
+    (click)="sellStock()">
+
+    Sell
+
+  </button>
+
+</div>
+
+      <!-- CHART -->
+
+      <div
+  class="chart-section"
+  *ngIf="stockData">
+        <div class="chart-card">
+
+          <h2>Price Trend</h2>
+
+         <apx-chart
+  *ngIf="chartOptions"
+  [series]="chartOptions.series"
+  [chart]="chartOptions.chart"
+  [xaxis]="chartOptions.xaxis"
+  [stroke]="chartOptions.stroke"
+  [yaxis]="chartOptions.yaxis">
+</apx-chart>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

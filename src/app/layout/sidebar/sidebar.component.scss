@@ -1,0 +1,43 @@
+.sidebar {
+
+  width: 240px;
+
+  height: 100vh;
+
+  background: #071523;
+
+  color: white;
+
+  padding: 30px 25px;
+
+  position: fixed;
+
+  top: 0;
+
+  left: 0;
+
+  z-index: 1000;
+
+}
+.logo {
+  font-size: 36px;
+  font-weight: bold;
+
+  margin-bottom: 60px;
+}
+
+.menu-item {
+  display: block;
+
+  margin-bottom: 35px;
+
+  color: #bfc9d4;
+
+  cursor: pointer;
+
+  transition: 0.3s;
+}
+
+.menu-item:hover {
+  color: white;
+}

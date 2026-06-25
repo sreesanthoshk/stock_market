@@ -1,0 +1,111 @@
+<div class="chart-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <app-navbar
+  [searchResults]="searchResults"
+  [showDropdown]="showDropdown"
+  (search)="onSearch($event)"
+  (stockSelected)="selectStock($event)">
+</app-navbar>
+
+    <div class="content">
+
+     <h1>
+  Stock History - {{ selectedSymbol }}
+</h1>
+
+<p *ngIf="isLoading">
+  Loading Chart...
+</p>
+
+<p *ngIf="errorMessage">
+  {{ errorMessage }}
+</p>
+<div
+  class="chart-filters"
+  *ngIf="chartOptions">
+
+  <button (click)="changeRange(5)">
+    1W
+  </button>
+
+  <button (click)="changeRange(30)">
+    1M
+  </button>
+
+  <button (click)="changeRange(90)">
+    3M
+  </button>
+
+  <button (click)="changeRange(180)">
+    6M
+  </button>
+
+  <button (click)="changeRange(365)">
+    1Y
+  </button>
+
+</div>
+<div
+  class="summary-card"
+  *ngIf="chartOptions">
+
+  <h2>
+
+    {{ selectedSymbol }}
+
+  </h2>
+
+  <p>
+
+    Current Price:
+    ${{ currentPrice | number:'1.2-2' }}
+
+  </p>
+
+  <p>
+
+    Change:
+    {{ changePercent | number:'1.2-2' }}%
+
+  </p>
+
+  <p>
+
+    Signal:
+
+    <span
+      [class.uptrend]="signal==='Uptrend'"
+      [class.downtrend]="signal==='Downtrend'"
+      [class.neutral]="signal==='Neutral'">
+
+      {{ signal }}
+
+    </span>
+
+  </p>
+
+</div>
+<div
+  class="chart-card"
+  *ngIf="!isLoading && chartOptions">
+
+  <apx-chart
+    [series]="chartOptions.series"
+    [chart]="chartOptions.chart"
+    [xaxis]="chartOptions.xaxis"
+    [yaxis]="chartOptions.yaxis"
+    [grid]="chartOptions.grid"
+    [stroke]="chartOptions.stroke">
+  </apx-chart>
+
+</div>
+
+    </div>
+
+  </div>
+
+</div>  

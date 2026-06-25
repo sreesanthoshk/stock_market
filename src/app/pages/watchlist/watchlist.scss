@@ -1,0 +1,165 @@
+.dashboard-container {
+
+  display: flex;
+
+  min-height: 100vh;
+
+  background: #081827;
+
+}
+
+.main-content {
+
+  flex: 1;
+
+  margin-left: 240px;
+
+  background: #081827;
+
+}
+
+.content {
+
+  padding: 40px;
+
+}
+
+.page-title {
+
+  color: white;
+
+  font-size: 42px;
+
+  margin-bottom: 20px;
+
+}
+
+.summary-card {
+
+  width: 250px;
+
+  background: #132238;
+
+  border-radius: 16px;
+
+  padding: 20px;
+
+  color: white;
+
+  margin-bottom: 30px;
+
+}
+
+.summary-card h2 {
+
+  font-size: 42px;
+
+  margin: 0;
+
+}
+
+.summary-card p {
+
+  margin-top: 10px;
+
+  color: #94a3b8;
+
+}
+
+table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background: #132238;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+}
+
+th {
+
+  background: #1e293b;
+
+  color: white;
+
+  padding: 18px;
+
+  text-align: left;
+
+}
+
+td {
+
+  padding: 18px;
+
+  color: white;
+
+  border-top: 1px solid #334155;
+
+}
+
+tr:hover {
+
+  background: rgba(255,255,255,0.05);
+
+}
+
+.uptrend {
+
+  color: #22c55e;
+
+  font-weight: bold;
+
+}
+.downtrend {
+
+  color: #ef4444;
+
+  font-weight: bold;
+
+}
+.neutral {
+
+  color: #facc15;
+
+  font-weight: bold;
+
+}
+
+.delete-btn {
+
+  background: #dc2626;
+
+  color: white;
+
+  border: none;
+
+  padding: 10px 16px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+
+}
+
+.delete-btn:hover {
+
+  background: #b91c1c;
+
+}
+
+.empty-state {
+
+  text-align: center;
+
+  color: #94a3b8;
+
+  font-size: 22px;
+
+  margin-top: 100px;
+
+}

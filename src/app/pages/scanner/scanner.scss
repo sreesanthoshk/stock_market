@@ -1,0 +1,163 @@
+.dashboard-container {
+
+  display: flex;
+
+  min-height: 100vh;
+
+  background: #081827;
+
+}
+
+.main-content {
+
+  flex: 1;
+
+  margin-left: 240px;
+
+  background: #081827;
+
+}
+
+.scanner-container {
+
+  padding: 30px 40px;
+
+  color: white;
+
+}
+
+.page-title {
+
+  font-size: 42px;
+
+  font-weight: 700;
+
+  margin-bottom: 30px;
+
+}
+
+.filter-buttons {
+
+  display: flex;
+
+  gap: 15px;
+
+  margin-bottom: 30px;
+
+  flex-wrap: wrap;
+
+}
+
+.filter-buttons button {
+
+  background: #132238;
+
+  color: white;
+
+  border: none;
+
+  padding: 12px 22px;
+
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  font-size: 15px;
+
+  transition: 0.3s;
+
+}
+
+.filter-buttons button:hover {
+
+  background: #1e3a5f;
+
+}
+
+table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  background: #132238;
+
+  border-radius: 16px;
+
+  overflow: hidden;
+
+}
+
+th {
+
+  background: #1e293b;
+
+  color: white;
+
+  padding: 18px;
+
+  text-align: left;
+
+  font-size: 16px;
+
+}
+
+td {
+
+  padding: 18px;
+
+  color: #dbeafe;
+
+  border-top: 1px solid #233554;
+
+}
+
+tr:hover {
+
+  background: rgba(255,255,255,0.05);
+
+}
+.selected-stock-card {
+
+  background: #132238;
+
+  padding: 25px;
+
+  border-radius: 16px;
+
+  margin-bottom: 25px;
+
+  color: white;
+
+}
+
+.selected-stock-card h2 {
+
+  font-size: 32px;
+
+  margin-bottom: 10px;
+
+}
+.Uptrend {
+
+  color: #22c55e;
+
+  font-weight: bold;
+
+}
+
+.Downtrend {
+
+  color: #ef4444;
+
+  font-weight: bold;
+
+}
+
+.neutral {
+
+  color: #facc15;
+
+  font-weight: bold;
+
+}

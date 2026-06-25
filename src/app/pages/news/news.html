@@ -1,0 +1,63 @@
+<div class="news-container">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="main-content">
+
+    <div class="content">
+
+      <h1>Market News</h1>
+
+      <div
+  class="loading"
+  *ngIf="isLoading">
+
+  Fetching latest market news...
+
+</div>
+
+      <div
+        class="error"
+        *ngIf="errorMessage">
+        {{ errorMessage }}
+      </div>
+
+      <div
+        class="news-grid"
+        *ngIf="!isLoading && news.length > 0">
+
+        <div
+          class="news-card"
+          *ngFor="let item of news">
+
+          <img
+  loading="lazy"
+  [src]="item.image"
+  [alt]="item.headline">
+          <div class="news-card-content">
+
+            <h3>
+              {{ item.headline }}
+            </h3>
+
+            <p>
+              {{ item.summary }}
+            </p>
+
+            <a
+              [href]="item.url"
+              target="_blank">
+              Read More
+            </a>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
