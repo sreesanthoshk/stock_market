@@ -1,0 +1,65 @@
+$kind: http-request
+name: http://127.0.0.1:8000/sell
+description: ""
+url: http://127.0.0.1:8000/sell
+method: PUT
+body:
+  type: json
+  content: "{\r
+
+    \    \"symbol\":\"AAPL\",\r
+
+    \    \"quantity\":5,\r
+
+    \    \"buy_price\":220.5\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const response = pm.response.json();\r
+
+      \r
+
+      pm.test(\"Status Code is 200\", function () {\r
+
+      \r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response Message\", function () {\r
+
+      \r
+
+      \    pm.expect(response.message)\r
+
+      \r
+
+      \    .to.eql(\"Stock Sold\");\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response Time < 500ms\", function(){\r
+
+      \r
+
+      \    pm.expect(pm.response.responseTime)\r
+
+      \r
+
+      \    .to.be.below(500);\r
+
+      \r
+
+      });"
+    language: text/javascript
+order: 21048311414783

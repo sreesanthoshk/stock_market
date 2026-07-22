@@ -1,0 +1,52 @@
+$kind: http-request
+name: Get Quote
+method: GET
+url: '{{finnhubBaseUrl}}/quote'
+order: 1000
+queryParams:
+  - key: symbol
+    value: AAPL
+  - key: token
+    value: '{{finnhubApiKey}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Response has current price (c)", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("c");
+      });
+
+      pm.test("Response has high price (h)", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("h");
+      });
+
+      pm.test("Response has low price (l)", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("l");
+      });
+
+      pm.test("Response has open price (o)", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("o");
+      });
+
+      pm.test("Response has previous close (pc)", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("pc");
+      });
+
+      pm.test("Current price is a positive number", function () {
+        const json = pm.response.json();
+        pm.expect(json.c).to.be.a("number");
+        pm.expect(json.c).to.be.above(0);
+      });

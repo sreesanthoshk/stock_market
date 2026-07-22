@@ -1,4 +1,8 @@
+from typing import List
+
 from fastapi import FastAPI
+from fastapi import HTTPException
+from fastapi import status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
@@ -8,7 +12,12 @@ from database import engine
 import models
 import schemas
 
-app = FastAPI()
+app = FastAPI(
+    title="Stock Portfolio API",
+    version="1.0.0",
+    description="Stock Portfolio Management using FastAPI"
+)
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:4200"],
@@ -17,99 +26,164 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-models.Base.metadata.create_all(
-    bind=engine
-)
+models.Base.metadata.create_all(bind=engine)
 
-@app.get("/")
+
+# ---------------- HOME ----------------
+
+@app.get(
+    "/",
+    response_model=schemas.HomeResponse,
+    tags=["Home"],
+    status_code=status.HTTP_200_OK
+)
 def home():
 
     return {
-        "message":
-        "Stock Portfolio API Running"
+        "message": "Stock Portfolio API Running"
     }
-@app.post("/buy")
-def buy_stock(
-    stock: schemas.BuyStock
-):
+
+
+# ---------------- BUY STOCK ----------------
+
+@app.post(
+    "/buy",
+    response_model=schemas.BuyStockResponse,
+    tags=["Portfolio"],
+    status_code=status.HTTP_201_CREATED
+)
+def buy_stock(stock: schemas.BuyStock):
+
     db: Session = SessionLocal()
 
-    existing = db.query(models.Holding).filter(
-        models.Holding.symbol == stock.symbol
-    ).first()
+    try:
 
-    if existing:
-        existing.buy_price = (
-            (existing.buy_price * existing.quantity)
-            + (stock.buy_price * stock.quantity)
-        ) / (existing.quantity + stock.quantity)
-        existing.quantity += stock.quantity
-    else:
-        existing = models.Holding(
-            symbol=stock.symbol,
-            quantity=stock.quantity,
-            buy_price=stock.buy_price
-        )
-        db.add(existing)
+        existing = db.query(models.Holding).filter(
+            models.Holding.symbol == stock.symbol
+        ).first()
 
-    db.commit()
-    db.refresh(existing)
-    db.close()
+        if existing:
 
-    return {"message": "Stock Purchased", "data": stock}
-@app.get("/portfolio")
+            existing.buy_price = (
+
+                (existing.buy_price * existing.quantity)
+
+                +
+
+                (stock.buy_price * stock.quantity)
+
+            ) / (
+
+                existing.quantity + stock.quantity
+
+            )
+
+            existing.quantity += stock.quantity
+
+        else:
+
+            new_stock = models.Holding(
+
+                symbol=stock.symbol,
+
+                quantity=stock.quantity,
+
+                buy_price=stock.buy_price
+
+            )
+
+            db.add(new_stock)
+
+        db.commit()
+
+        return {
+
+            "message": "Stock Purchased",
+
+            "data": stock
+
+        }
+
+    finally:
+
+        db.close()
+
+
+# ---------------- PORTFOLIO ----------------
+
+@app.get(
+    "/portfolio",
+    response_model=List[schemas.HoldingResponse],
+    tags=["Portfolio"],
+    status_code=status.HTTP_200_OK
+)
 def get_portfolio():
 
     db: Session = SessionLocal()
 
-    holdings = db.query(
-        models.Holding
-    ).all()
+    try:
 
-    db.close()
+        holdings = db.query(models.Holding).all()
 
-    return [
-    {
-        "id": h.id,
-        "symbol": h.symbol,
-        "quantity": h.quantity,
-        "buy_price": h.buy_price
-    }
-    for h in holdings
-]
-@app.put("/sell")
-def sell_stock(stock: schemas.BuyStock):
+        return holdings
 
-    db = SessionLocal()
-
-    holding = db.query(
-        models.Holding
-    ).filter(
-        models.Holding.symbol == stock.symbol
-    ).first()
-
-    if not holding:
+    finally:
 
         db.close()
 
+
+# ---------------- SELL STOCK ----------------
+
+@app.put(
+    "/sell",
+    response_model=schemas.MessageResponse,
+    tags=["Portfolio"],
+    status_code=status.HTTP_200_OK
+)
+def sell_stock(stock: schemas.BuyStock):
+
+    db: Session = SessionLocal()
+
+    try:
+
+        holding = db.query(models.Holding).filter(
+            models.Holding.symbol == stock.symbol
+        ).first()
+
+        if not holding:
+
+            raise HTTPException(
+
+                status_code=404,
+
+                detail="Stock not found"
+
+            )
+
+        if stock.quantity > holding.quantity:
+
+            raise HTTPException(
+
+                status_code=400,
+
+                detail="Insufficient quantity"
+
+            )
+
+        holding.quantity -= stock.quantity
+
+        if holding.quantity == 0:
+
+            db.delete(holding)
+
+        db.commit()
+
         return {
-            "message":
-            "Stock not found"
+
+            "message": "Stock Sold"
+
         }
 
-    holding.quantity -= stock.quantity
+    finally:
 
-    if holding.quantity <= 0:
-
-        db.delete(holding)
-
-    db.commit()
-
-    db.close()
-
-    return {
-
-        "message":
-        "Stock Sold"
-
-    }
+        db.close()

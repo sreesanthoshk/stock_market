@@ -1,0 +1,193 @@
+$kind: http-request
+name: http://127.0.0.1:8000/portfolio
+description: ""
+url: http://127.0.0.1:8000/portfolio
+method: GET
+scripts:
+  - type: afterResponse
+    code: "const Ajv = pm.require('npm:ajv@8.20.0');\r
+
+      \r
+
+      const ajv = new Ajv();\r
+
+      \r
+
+      const schema = {\r
+
+      \r
+
+      \    type:\"array\",\r
+
+      \r
+
+      \    items:{\r
+
+      \r
+
+      \        type:\"object\",\r
+
+      \r
+
+      \        required:[\r
+
+      \r
+
+      \            \"id\",\r
+
+      \r
+
+      \            \"symbol\",\r
+
+      \r
+
+      \            \"quantity\",\r
+
+      \r
+
+      \            \"buy_price\"\r
+
+      \r
+
+      \        ],\r
+
+      \r
+
+      \        properties:{\r
+
+      \r
+
+      \            id:{\r
+
+      \r
+
+      \                type:\"integer\"\r
+
+      \r
+
+      \            },\r
+
+      \r
+
+      \            symbol:{\r
+
+      \r
+
+      \                type:\"string\"\r
+
+      \r
+
+      \            },\r
+
+      \r
+
+      \            quantity:{\r
+
+      \r
+
+      \                type:\"integer\"\r
+
+      \r
+
+      \            },\r
+
+      \r
+
+      \            buy_price:{\r
+
+      \r
+
+      \                type:\"number\"\r
+
+      \r
+
+      \            }\r
+
+      \r
+
+      \        }\r
+
+      \r
+
+      \    }\r
+
+      \r
+
+      };\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      \r
+
+      const validate = ajv.compile(schema);\r
+
+      \r
+
+      const valid = validate(response);\r
+
+      \r
+
+      pm.test(\"Status Code is 200\", function () {\r
+
+      \r
+
+      \    pm.response.to.have.status(200);\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"Portfolio is Array\", function () {\r
+
+      \r
+
+      \    pm.expect(response).to.be.an(\"array\");\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"Portfolio Not Empty\", function () {\r
+
+      \r
+
+      \    pm.expect(response.length).to.be.above(0);\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"First Stock Exists\", function () {\r
+
+      \r
+
+      \    pm.expect(response[0]).to.have.property(\"symbol\");\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"AJV Schema Validation\", function(){\r
+
+      \r
+
+      \    pm.expect(valid, JSON.stringify(validate.errors,null,2)).to.be.true;\r
+
+      \r
+
+      });"
+    language: text/javascript
+    packages:
+      npm:ajv@8.20.0:
+        id: npm:ajv@8.20.0
+order: 204832427212799

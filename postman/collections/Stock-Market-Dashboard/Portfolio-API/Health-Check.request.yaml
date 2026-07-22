@@ -1,0 +1,26 @@
+$kind: http-request
+name: Health Check
+method: GET
+url: '{{portfolioBaseUrl}}/'
+order: 1000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("Response has message field", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("message");
+      });
+
+      pm.test("API is running", function () {
+        const json = pm.response.json();
+        pm.expect(json.message).to.include("Running");
+      });

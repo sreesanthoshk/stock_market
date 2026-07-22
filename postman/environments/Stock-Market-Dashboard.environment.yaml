@@ -1,0 +1,18 @@
+name: Stock Market Dashboard
+values:
+  - key: portfolioBaseUrl
+    value: 'http://127.0.0.1:8000'
+    enabled: true
+    type: default
+  - key: finnhubBaseUrl
+    value: 'https://finnhub.io/api/v1'
+    enabled: true
+    type: default
+  - key: finnhubApiKey
+    value: d8j8gu1r01qgth6j3cbgd8j8gu1r01qgth6j3cc0
+    enabled: true
+    type: default
+  - key: alphaVantageApiKey
+    value: 3S071FGEVN73VF9U
+    enabled: true
+    type: default

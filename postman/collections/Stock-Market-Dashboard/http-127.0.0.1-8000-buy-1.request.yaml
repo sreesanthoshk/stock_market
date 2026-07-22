@@ -1,0 +1,220 @@
+$kind: http-request
+name: http://127.0.0.1:8000/buy
+description: ""
+url: http://127.0.0.1:8000/buy
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"symbol\":\"AAPL\",\r
+
+    \    \"quantity\":10,\r
+
+    \    \"buy_price\":220.5\r
+
+    }"
+scripts:
+  - type: afterResponse
+    code: "const Ajv = pm.require('npm:ajv@8.20.0');\r
+
+      \r
+
+      const ajv = new Ajv();\r
+
+      \r
+
+      const schema = {\r
+
+      \r
+
+      \    type:\"object\",\r
+
+      \r
+
+      \    required:[\"message\",\"data\"],\r
+
+      \r
+
+      \    properties:{\r
+
+      \r
+
+      \        message:{\r
+
+      \r
+
+      \            type:\"string\"\r
+
+      \r
+
+      \        },\r
+
+      \r
+
+      \        data:{\r
+
+      \r
+
+      \            type:\"object\",\r
+
+      \r
+
+      \            required:[\r
+
+      \r
+
+      \                \"symbol\",\r
+
+      \r
+
+      \                \"quantity\",\r
+
+      \r
+
+      \                \"buy_price\"\r
+
+      \r
+
+      \            ],\r
+
+      \r
+
+      \            properties:{\r
+
+      \r
+
+      \                symbol:{\r
+
+      \r
+
+      \                    type:\"string\"\r
+
+      \r
+
+      \                },\r
+
+      \r
+
+      \                quantity:{\r
+
+      \r
+
+      \                    type:\"integer\"\r
+
+      \r
+
+      \                },\r
+
+      \r
+
+      \                buy_price:{\r
+
+      \r
+
+      \                    type:\"number\"\r
+
+      \r
+
+      \                }\r
+
+      \r
+
+      \            }\r
+
+      \r
+
+      \        }\r
+
+      \r
+
+      \    }\r
+
+      \r
+
+      };\r
+
+      \r
+
+      const response = pm.response.json();\r
+
+      \r
+
+      const validate = ajv.compile(schema);\r
+
+      \r
+
+      const valid = validate(response);\r
+
+      \r
+
+      pm.test(\"Status Code is 201\", function () {\r
+
+      \    pm.response.to.have.status(201);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Purchase Message\", function () {\r
+
+      \    pm.expect(response.message).to.eql(\"Stock Purchased\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Correct Symbol\", function () {\r
+
+      \    pm.expect(response.data.symbol).to.eql(\"AAPL\");\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Quantity Positive\", function () {\r
+
+      \    pm.expect(response.data.quantity).to.be.above(0);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"Buy Price Positive\", function () {\r
+
+      \    pm.expect(response.data.buy_price).to.be.above(0);\r
+
+      });\r
+
+      \r
+
+      pm.test(\"AJV Schema Validation\", function () {\r
+
+      \r
+
+      \    if (!valid) {\r
+
+      \        console.log(\"Validation Errors:\", validate.errors);\r
+
+      \    }\r
+
+      \r
+
+      \    pm.expect(valid, JSON.stringify(validate.errors, null, 2)).to.be.true;\r
+
+      \r
+
+      });\r
+
+      \r
+
+      pm.test(\"Response Time < 500ms\", function () {\r
+
+      \    pm.expect(pm.response.responseTime).to.be.below(500);\r
+
+      });"
+    language: text/javascript
+    packages:
+      npm:ajv@8.20.0:
+        id: npm:ajv@8.20.0
+order: 2445911724654591

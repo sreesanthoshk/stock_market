@@ -1,0 +1,49 @@
+$kind: http-request
+name: Get Company Profile
+method: GET
+url: '{{finnhubBaseUrl}}/stock/profile2'
+order: 3000
+queryParams:
+  - key: symbol
+    value: AAPL
+  - key: token
+    value: '{{finnhubApiKey}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(5000);
+      });
+
+      pm.test("Response has company name", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("name");
+        pm.expect(json.name).to.be.a("string");
+      });
+
+      pm.test("Response has ticker symbol", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("ticker");
+        pm.expect(json.ticker).to.equal("AAPL");
+      });
+
+      pm.test("Response has exchange", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("exchange");
+      });
+
+      pm.test("Response has market capitalization", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("marketCapitalization");
+        pm.expect(json.marketCapitalization).to.be.a("number");
+      });
+
+      pm.test("Response has country", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("country");
+      });

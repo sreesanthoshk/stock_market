@@ -1,0 +1,56 @@
+$kind: http-request
+name: Get Historical Data
+method: GET
+url: 'https://www.alphavantage.co/query'
+order: 1000
+queryParams:
+  - key: function
+    value: TIME_SERIES_DAILY
+  - key: symbol
+    value: AAPL
+  - key: apikey
+    value: '{{alphaVantageApiKey}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(10000);
+      });
+
+      pm.test("Response has Meta Data", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("Meta Data");
+      });
+
+      pm.test("Response has Time Series data", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("Time Series (Daily)");
+      });
+
+      pm.test("Meta Data has correct symbol", function () {
+        const json = pm.response.json();
+        pm.expect(json["Meta Data"]["2. Symbol"]).to.equal("AAPL");
+      });
+
+      pm.test("Time series entries have OHLCV fields", function () {
+        const json = pm.response.json();
+        const timeSeries = json["Time Series (Daily)"];
+        const firstDate = Object.keys(timeSeries)[0];
+        const entry = timeSeries[firstDate];
+        pm.expect(entry).to.have.property("1. open");
+        pm.expect(entry).to.have.property("2. high");
+        pm.expect(entry).to.have.property("3. low");
+        pm.expect(entry).to.have.property("4. close");
+        pm.expect(entry).to.have.property("5. volume");
+      });
+
+      pm.test("No API rate limit error", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.not.have.property("Note");
+        pm.expect(json).to.not.have.property("Information");
+      });

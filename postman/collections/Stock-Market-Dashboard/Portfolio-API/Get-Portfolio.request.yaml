@@ -1,0 +1,41 @@
+$kind: http-request
+name: Get Portfolio
+method: GET
+url: '{{portfolioBaseUrl}}/portfolio'
+order: 3000
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(2000);
+      });
+
+      pm.test("Response is an array", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.be.an("array");
+      });
+
+      pm.test("Each holding has required fields", function () {
+        const json = pm.response.json();
+        json.forEach(function (holding) {
+          pm.expect(holding).to.have.property("id");
+          pm.expect(holding).to.have.property("symbol");
+          pm.expect(holding).to.have.property("quantity");
+          pm.expect(holding).to.have.property("buy_price");
+        });
+      });
+
+      pm.test("Holding fields have correct types", function () {
+        const json = pm.response.json();
+        json.forEach(function (holding) {
+          pm.expect(holding.id).to.be.a("number");
+          pm.expect(holding.symbol).to.be.a("string");
+          pm.expect(holding.quantity).to.be.a("number");
+          pm.expect(holding.buy_price).to.be.a("number");
+        });
+      });

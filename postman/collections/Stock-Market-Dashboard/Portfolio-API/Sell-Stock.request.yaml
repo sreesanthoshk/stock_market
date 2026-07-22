@@ -1,0 +1,38 @@
+$kind: http-request
+name: Sell Stock
+method: PUT
+url: '{{portfolioBaseUrl}}/sell'
+order: 4000
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "symbol": "AAPL",
+      "quantity": 5,
+      "buy_price": 150.00
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Response time is acceptable", function () {
+        pm.expect(pm.response.responseTime).to.be.below(3000);
+      });
+
+      pm.test("Response has message field", function () {
+        const json = pm.response.json();
+        pm.expect(json).to.have.property("message");
+      });
+
+      pm.test("Response message is valid", function () {
+        const json = pm.response.json();
+        const validMessages = ["Stock Sold", "Stock not found"];
+        pm.expect(validMessages).to.include(json.message);
+      });
