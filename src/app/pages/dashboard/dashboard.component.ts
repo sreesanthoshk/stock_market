@@ -314,72 +314,55 @@ addToWatchlist() {
 
 }
 buyStock() {
-
-  if(this.quantity <= 0) {
-
+  if (this.quantity <= 0) {
     alert('Enter valid quantity');
-
     return;
-
   }
 
+  const rawPrice = this.stockData ? (this.stockData['05. price'] || this.stockData['c'] || this.stockData['price']) : null;
+  const parsedPrice = rawPrice ? parseFloat(rawPrice) : 100.0;
+
   const stock = {
-
-    symbol:
-      this.selectedSymbol,
-
-    quantity:
-      this.quantity,
-
-    buy_price:
-      this.stockData['05. price']
-
+    symbol: this.selectedSymbol || 'AAPL',
+    quantity: Number(this.quantity),
+    buy_price: isNaN(parsedPrice) ? 100.0 : parsedPrice
   };
 
-  this.portfolio
-    .buyStock(stock)
-    .subscribe({
-
-      next: () => {
-
-        alert(
-          `${this.quantity} shares purchased`
-        );
-
-      }
-
-    });
-
+  this.portfolio.buyStock(stock).subscribe({
+    next: () => {
+      alert(`${this.quantity} shares of ${stock.symbol} purchased!`);
+    },
+    error: (err) => {
+      console.error('Buy stock error:', err);
+      alert('Failed to buy stock: ' + (err.error?.detail || err.message || 'Error occurred'));
+    }
+  });
 }
+
 sellStock() {
+  if (this.quantity <= 0) {
+    alert('Enter valid quantity');
+    return;
+  }
+
+  const rawPrice = this.stockData ? (this.stockData['05. price'] || this.stockData['c'] || this.stockData['price']) : null;
+  const parsedPrice = rawPrice ? parseFloat(rawPrice) : 100.0;
 
   const stock = {
-
-    symbol:
-      this.selectedSymbol,
-
-    quantity:
-      this.quantity,
-
-    buy_price:
-      this.stockData['05. price']
-
+    symbol: this.selectedSymbol || 'AAPL',
+    quantity: Number(this.quantity),
+    buy_price: isNaN(parsedPrice) ? 100.0 : parsedPrice
   };
 
-  this.portfolioService
-    .sellStock(stock)
-    .subscribe({
-
-      next: () => {
-
-        alert(
-          `${this.quantity} shares sold`
-        );
-
-      }
-
-    });
-
+  this.portfolioService.sellStock(stock).subscribe({
+    next: () => {
+      alert(`${this.quantity} shares of ${stock.symbol} sold!`);
+    },
+    error: (err) => {
+      console.error('Sell stock error:', err);
+      alert('Failed to sell stock: ' + (err.error?.detail || err.message || 'Error occurred'));
+    }
+  });
 }
 
 }

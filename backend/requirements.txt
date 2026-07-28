@@ -1,1 +1,4 @@
-pip freeze
+fastapi
+mangum
+sqlalchemy
+pydantic

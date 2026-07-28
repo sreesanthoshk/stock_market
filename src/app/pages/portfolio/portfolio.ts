@@ -1,25 +1,11 @@
-import {
-  Component,
-  OnInit
-} from '@angular/core';
-import { forkJoin } from 'rxjs';
-import {
-  ChangeDetectorRef
-} from '@angular/core';
-import { CommonModule }
-from '@angular/common';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import {
-  interval,
-  Subscription
-} from 'rxjs';
-import { Sidebar }
-from '../../layout/sidebar/sidebar.component';
-
-import { PortfolioService }
-from '../../core/services/portfolio.service';
-import { FinnhubService }
-from '../../core/services/finnhub.service';
+import { forkJoin, interval, Subscription, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Sidebar } from '../../layout/sidebar/sidebar.component';
+import { PortfolioService } from '../../core/services/portfolio.service';
+import { FinnhubService } from '../../core/services/finnhub.service';
 
 @Component({
   selector: 'app-portfolio',
@@ -32,185 +18,134 @@ from '../../core/services/finnhub.service';
   templateUrl: './portfolio.html',
   styleUrl: './portfolio.scss'
 })
-export class Portfolio
-implements OnInit {
-
+export class Portfolio implements OnInit, OnDestroy {
   holdings: any[] = [];
-pollSubscription!: Subscription;
+  pollSubscription!: Subscription;
+  totalInvested = 0;
+  currentValue = 0;
+  profitLoss = 0;
+
   constructor(
-    private portfolio:
-    PortfolioService,
-    private finnhub:
-    FinnhubService,
-    private cdr:
-    ChangeDetectorRef
+    private portfolio: PortfolioService,
+    private finnhub: FinnhubService,
+    private cdr: ChangeDetectorRef
   ) {}
-totalInvested = 0;
 
-currentValue = 0;
-
-profitLoss = 0;
   ngOnInit() {
-
     this.loadPortfolio();
 
-this.pollSubscription =
-
-  interval(15000)
-  .subscribe(() => {
-
-    this.loadPortfolio();
-
-  });
-
+    this.pollSubscription = interval(15000).subscribe(() => {
+      this.loadPortfolio();
+    });
   }
 
   loadPortfolio() {
-
-  this.portfolio
-    .getPortfolio()
-    .subscribe({
-
+    this.portfolio.getPortfolio().subscribe({
       next: (data: any) => {
+        this.holdings = data || [];
 
-        this.holdings = data;
+        if (!this.holdings || this.holdings.length === 0) {
+          this.totalInvested = 0;
+          this.currentValue = 0;
+          this.profitLoss = 0;
+          this.cdr.detectChanges();
+          return;
+        }
 
-        const requests =
+        const requests = this.holdings.map((stock: any) =>
+          this.finnhub.getQuote(stock.symbol).pipe(
+            catchError(() => of({ c: stock.buy_price }))
+          )
+        );
 
-          this.holdings.map(
+        forkJoin(requests).subscribe({
+          next: (quotes: any[]) => {
+            this.totalInvested = 0;
+            this.currentValue = 0;
 
-            (stock: any) =>
+            this.holdings.forEach((stock: any, index: number) => {
+              const currentPrice = (quotes[index] && quotes[index].c) ? quotes[index].c : stock.buy_price;
+              stock.currentPrice = currentPrice;
+              stock.invested = stock.quantity * stock.buy_price;
+              stock.currentValue = stock.quantity * stock.currentPrice;
+              stock.pnl = stock.currentValue - stock.invested;
 
-              this.finnhub.getQuote(
-                stock.symbol
-              )
+              this.totalInvested += stock.invested;
+              this.currentValue += stock.currentValue;
+            });
 
-          );
-
-        forkJoin(requests)
-          .subscribe({
-
-            next: (quotes: any[]) => {
-
-              this.totalInvested = 0;
-
-              this.currentValue = 0;
-
-              this.holdings.forEach(
-
-                (
-                  stock: any,
-                  index: number
-                ) => {
-
-                  stock.currentPrice =
-                    quotes[index].c;
-
-                  stock.invested =
-
-                    stock.quantity *
-                    stock.buy_price;
-
-                  stock.currentValue =
-
-                    stock.quantity *
-                    stock.currentPrice;
-
-                  stock.pnl =
-
-                    stock.currentValue -
-                    stock.invested;
-
-                  this.totalInvested +=
-                    stock.invested;
-
-                  this.currentValue +=
-                    stock.currentValue;
-
-                }
-
-              );
-              setTimeout(() => {
-
-    this.cdr.detectChanges();
-
-  }, 10);
-
-              this.profitLoss =
-
-                this.currentValue -
-                this.totalInvested;
-
-            }
-
-          });
-
+            this.profitLoss = this.currentValue - this.totalInvested;
+            this.cdr.detectChanges();
+          },
+          error: (err) => {
+            console.error('Error fetching quotes', err);
+            this.cdr.detectChanges();
+          }
+        });
+      },
+      error: (err) => {
+        console.error('Error fetching portfolio', err);
       }
-
     });
-
-}
-sellStock(stock: any) {
-
-  const payload = {
-
-    symbol: stock.symbol,
-
-    quantity: stock.tradeQty || 1,
-
-    buy_price: stock.buy_price
-
-  };
-
-  this.portfolio
-    .sellStock(payload)
-    .subscribe({
-
-      next: () => {
-
-        stock.tradeQty = null;
-
-        this.loadPortfolio();
-
-      }
-
-    });
-
-}
-buyMore(stock: any) {
-
-  const payload = {
-
-    symbol: stock.symbol,
-
-    quantity:
-      stock.tradeQty || 1,
-
-    buy_price:
-      stock.currentPrice
-
-  };
-
-  this.portfolio
-    .buyStock(payload)
-    .subscribe({
-
-      next: () => {
-
-        this.loadPortfolio();
-
-      }
-
-    });
-
-}
-ngOnDestroy() {
-
-  if(this.pollSubscription) {
-
-    this.pollSubscription.unsubscribe();
-
   }
 
-}
+  sellStock(stock: any) {
+    const qty = Number(stock.tradeQty);
+    if (!stock.tradeQty || isNaN(qty) || qty <= 0) {
+      alert('Please enter a valid quantity to sell');
+      return;
+    }
+    if (qty > stock.quantity) {
+      alert(`Cannot sell ${qty} shares. You only own ${stock.quantity} shares.`);
+      return;
+    }
+
+    const payload = {
+      symbol: stock.symbol,
+      quantity: qty,
+      buy_price: Number(stock.buy_price)
+    };
+
+    this.portfolio.sellStock(payload).subscribe({
+      next: () => {
+        stock.tradeQty = null;
+        this.loadPortfolio();
+      },
+      error: (err) => {
+        console.error('Sell error', err);
+        alert('Failed to sell stock: ' + (err.error?.detail || err.message || 'Error'));
+      }
+    });
+  }
+
+  buyMore(stock: any) {
+    const qty = Number(stock.tradeQty);
+    if (!stock.tradeQty || isNaN(qty) || qty <= 0) {
+      alert('Please enter a valid quantity to buy');
+      return;
+    }
+
+    const payload = {
+      symbol: stock.symbol,
+      quantity: qty,
+      buy_price: Number(stock.currentPrice || stock.buy_price)
+    };
+
+    this.portfolio.buyStock(payload).subscribe({
+      next: () => {
+        stock.tradeQty = null;
+        this.loadPortfolio();
+      },
+      error: (err) => {
+        console.error('Buy error', err);
+        alert('Failed to buy stock: ' + (err.error?.detail || err.message || 'Error'));
+      }
+    });
+  }
+
+  ngOnDestroy() {
+    if (this.pollSubscription) {
+      this.pollSubscription.unsubscribe();
+    }
+  }
 }

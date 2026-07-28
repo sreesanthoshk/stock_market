@@ -1,0 +1,20 @@
+{
+  "name": "stock-market-aws-cdk",
+  "version": "1.0.0",
+  "description": "AWS CDK Stack for Stock Market Dashboard Angular SPA + FastAPI Backend",
+  "main": "bin/app.js",
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc -w",
+    "cdk": "cdk"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.130.0",
+    "constructs": "^10.3.0",
+    "source-map-support": "^0.5.21"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "~5.3.3"
+  }
+}
